@@ -36,11 +36,12 @@
     },
     "extra": {
       "eas": {
-        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+        "projectId": "07b15615-397f-4956-9ee4-5ba9228a3f78"
       }
     },
     "plugins": [
       "expo-system-ui"
-    ]
+    ],
+    "owner": "landonp"
   }
 }
