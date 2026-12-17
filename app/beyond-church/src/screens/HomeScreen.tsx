@@ -8,7 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
-import { FontSize, FontWeight, Spacing, Radius } from '../theme';
+import { FontSize, FontWeight, Spacing, Radius, BrandColors } from '../theme';
 import { CONTENT } from '../data/content';
 
 const { width } = Dimensions.get('window');
@@ -115,7 +115,7 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
     heroThumb: {
       width: '100%',
       height: 200,
-      backgroundColor: colors.charcoal ?? '#1a1a2e',
+      backgroundColor: BrandColors.charcoal,
       alignItems: 'center',
       justifyContent: 'center',
     },
