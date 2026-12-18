@@ -6,32 +6,48 @@ import {
   StyleSheet,
   TouchableOpacity,
   Dimensions,
+  Image,
+  Linking,
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { FontSize, FontWeight, Spacing, Radius, BrandColors } from '../theme';
 import { CONTENT } from '../data/content';
+import { useSermons } from '../hooks/useSermons';
+import { formatDate } from '../services/youtube';
 
 const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
   const { colors } = useTheme();
+  const { sermons } = useSermons();
+  const latest = sermons[0];
 
   const styles = makeStyles(colors);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Hero — Latest Sermon */}
+      {/* Hero — Latest Sermon (from YouTube) */}
       <View style={styles.heroCard}>
-        {/* YouTube thumbnail as hero image */}
-        {/* Replace View below with Image once we wire up the feed */}
-        <View style={styles.heroThumb}>
+        <TouchableOpacity
+          style={styles.heroThumb}
+          activeOpacity={0.85}
+          disabled={!latest}
+          onPress={() => latest && Linking.openURL(latest.watchUrl)}
+        >
+          {latest && (
+            <Image source={{ uri: latest.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          )}
           <Text style={styles.heroThumbLabel}>▶  Latest Message</Text>
-        </View>
+        </TouchableOpacity>
         <View style={styles.heroMeta}>
-          <Text style={styles.heroSeries}>SERIES NAME</Text>
-          <Text style={styles.heroTitle}>Sermon Title</Text>
-          <Text style={styles.heroSpeaker}>Landon Parker · Nov 17, 2026</Text>
-          <TouchableOpacity style={styles.watchBtn}>
+          <Text style={styles.heroSeries}>LATEST MESSAGE</Text>
+          <Text style={styles.heroTitle}>{latest ? latest.title : 'Loading…'}</Text>
+          <Text style={styles.heroSpeaker}>{latest ? formatDate(latest.publishedAt) : ' '}</Text>
+          <TouchableOpacity
+            style={styles.watchBtn}
+            disabled={!latest}
+            onPress={() => latest && Linking.openURL(latest.watchUrl)}
+          >
             <Text style={styles.watchBtnText}>Watch Now</Text>
           </TouchableOpacity>
         </View>
@@ -118,6 +134,7 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
       backgroundColor: BrandColors.charcoal,
       alignItems: 'center',
       justifyContent: 'center',
+      overflow: 'hidden',
     },
     heroThumbLabel: {
       color: '#fff',

@@ -2,7 +2,7 @@
 // This file is the single source of truth for content that changes weekly.
 // Update LATEST_SERMON_ID and HERO_LOOP_ID each week (same as homepage.html).
 
-export const YOUTUBE_CHANNEL_ID = 'UCqeEoRE9kgVKhVEgRTGtKzg'; // verify this
+export const YOUTUBE_CHANNEL_ID = 'UCo2N4TauinCuFzGyyCk4SjQ'; // read from youtube.com/c/BeyondChurch (Dec 18 2026); the app shows an error if the feed fails
 
 export const CONTENT = {
   // --- Update these weekly ---

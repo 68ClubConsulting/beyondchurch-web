@@ -1,108 +1,93 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  Dimensions,
-  FlatList,
+  Image,
+  Linking,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { FontSize, FontWeight, Spacing, Radius } from '../theme';
-import { CONTENT } from '../data/content';
-
-const { width } = Dimensions.get('window');
-
-// Stub sermon data — replace with YouTube Data API or PCO Publishing feed
-const STUB_SERMONS = [
-  { id: '1', youtubeId: 'rI-dujRBYE4', title: 'Current Series Message', series: 'Current Series', speaker: 'Landon Parker', date: 'Nov 17, 2026' },
-  { id: '2', youtubeId: 'RKSgdYDr9zY', title: 'Previous Message', series: 'Current Series', speaker: 'Pastor Nate', date: 'Nov 10, 2026' },
-  { id: '3', youtubeId: 'RKSgdYDr9zY', title: 'Beyond Youth Message', series: 'Beyond Youth', speaker: 'Pastor Evan', date: 'Nov 10, 2026' },
-];
+import { useSermons } from '../hooks/useSermons';
+import { formatDate } from '../services/youtube';
 
 export default function WatchScreen() {
   const { colors } = useTheme();
-  const [activeFilter, setActiveFilter] = useState('All');
-
-  const filters = ['All', 'Main Service', 'Beyond Youth', 'Special'];
+  const { sermons, loading, error, reload } = useSermons();
   const styles = makeStyles(colors);
 
+  const latest = sermons[0];
+  const rest = sermons.slice(1, 30);
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Featured / Latest */}
-      <View style={styles.featured}>
-        <View style={styles.featuredThumb}>
-          <Text style={styles.featuredPlay}>▶</Text>
-          <View style={styles.featuredBadge}>
-            <Text style={styles.featuredBadgeText}>LATEST</Text>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={loading && sermons.length > 0} onRefresh={reload} />}
+    >
+      {loading && sermons.length === 0 && (
+        <ActivityIndicator style={{ marginTop: Spacing.xl }} color={colors.accent} />
+      )}
+
+      {error && sermons.length === 0 && (
+        <TouchableOpacity onPress={reload} style={{ padding: Spacing.lg }}>
+          <Text style={[styles.moreNote, { color: colors.textSecondary }]}>
+            Couldn't load messages ({error}). Tap to try again.
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      {latest && (
+        <TouchableOpacity
+          style={styles.featured}
+          onPress={() => Linking.openURL(latest.watchUrl)}
+          activeOpacity={0.85}
+        >
+          <View style={styles.featuredThumb}>
+            <Image source={{ uri: latest.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <Text style={styles.featuredPlay}>▶</Text>
+            <View style={styles.featuredBadge}>
+              <Text style={styles.featuredBadgeText}>LATEST</Text>
+            </View>
           </View>
-        </View>
-        <View style={styles.featuredMeta}>
-          <Text style={[styles.featuredSeries, { color: colors.accent }]}>CURRENT SERIES</Text>
-          <Text style={[styles.featuredTitle, { color: colors.text }]}>
-            {STUB_SERMONS[0].title}
-          </Text>
-          <Text style={[styles.featuredSub, { color: colors.textSecondary }]}>
-            {STUB_SERMONS[0].speaker} · {STUB_SERMONS[0].date}
-          </Text>
-        </View>
-      </View>
-
-      {/* Filter Tabs */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filters}
-      >
-        {filters.map((f) => (
-          <TouchableOpacity
-            key={f}
-            onPress={() => setActiveFilter(f)}
-            style={[
-              styles.filterChip,
-              {
-                backgroundColor: f === activeFilter ? colors.accent : colors.surface,
-                borderColor: f === activeFilter ? colors.accent : colors.border,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.filterText,
-                { color: f === activeFilter ? colors.accentText : colors.textSecondary },
-              ]}
-            >
-              {f}
+          <View style={styles.featuredMeta}>
+            <Text style={[styles.featuredTitle, { color: colors.text }]}>{latest.title}</Text>
+            <Text style={[styles.featuredSub, { color: colors.textSecondary }]}>
+              {formatDate(latest.publishedAt)}
             </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+          </View>
+        </TouchableOpacity>
+      )}
 
-      {/* Sermon List */}
-      {STUB_SERMONS.map((sermon) => (
+      {rest.map((sermon) => (
         <TouchableOpacity
           key={sermon.id}
           style={[styles.sermonRow, { borderBottomColor: colors.border }]}
+          onPress={() => Linking.openURL(sermon.watchUrl)}
         >
           <View style={styles.sermonThumb}>
-            <Text style={styles.sermonPlay}>▶</Text>
+            <Image source={{ uri: sermon.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           </View>
           <View style={styles.sermonMeta}>
-            <Text style={[styles.sermonSeries, { color: colors.accent }]}>
-              {sermon.series.toUpperCase()}
+            <Text style={[styles.sermonTitle, { color: colors.text }]} numberOfLines={2}>
+              {sermon.title}
             </Text>
-            <Text style={[styles.sermonTitle, { color: colors.text }]}>{sermon.title}</Text>
             <Text style={[styles.sermonSub, { color: colors.textSecondary }]}>
-              {sermon.speaker} · {sermon.date}
+              {formatDate(sermon.publishedAt)}
             </Text>
           </View>
         </TouchableOpacity>
       ))}
 
-      <Text style={[styles.moreNote, { color: colors.textMuted }]}>
-        Full archive loads from YouTube — connected when API key is configured.
-      </Text>
+      {sermons.length > 0 && (
+        <TouchableOpacity onPress={() => Linking.openURL('https://www.youtube.com/c/BeyondChurch')}>
+          <Text style={[styles.moreNote, { color: colors.accent }]}>See everything on YouTube →</Text>
+        </TouchableOpacity>
+      )}
     </ScrollView>
   );
 }
@@ -121,6 +106,7 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
     },
     featuredThumb: {
       height: 200,
+      overflow: 'hidden',
       backgroundColor: '#0d0d1a',
       alignItems: 'center',
       justifyContent: 'center',
@@ -146,19 +132,6 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
     featuredTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.black, marginBottom: 4 },
     featuredSub: { fontSize: FontSize.sm },
 
-    filters: {
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
-      gap: 8,
-      flexDirection: 'row',
-    },
-    filterChip: {
-      paddingHorizontal: 14,
-      paddingVertical: 7,
-      borderRadius: Radius.full,
-      borderWidth: 1,
-    },
-    filterText: { fontSize: FontSize.sm, fontWeight: FontWeight.medium },
 
     sermonRow: {
       flexDirection: 'row',
@@ -176,6 +149,7 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
+      overflow: 'hidden',
     },
     sermonPlay: { fontSize: 20, color: '#fff' },
     sermonMeta: { flex: 1 },
