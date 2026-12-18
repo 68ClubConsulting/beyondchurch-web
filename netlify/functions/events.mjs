@@ -24,6 +24,7 @@ export default async () => {
   const auth = 'Basic ' + Buffer.from(`${PCO_APP_ID}:${PCO_SECRET}`).toString('base64');
 
   const events = [];
+  const seenEvents = new Set(); // recurring events: keep only the next occurrence
   let url = `${PCO}/event_instances?filter=future&order=starts_at&include=event&per_page=100`;
   let pages = 0;
 
@@ -39,9 +40,13 @@ export default async () => {
         const ev = parents.get(inst.relationships?.event?.data?.id);
         // Only events marked "Available on Church Center" are public.
         if (!ev || !ev.visible_in_church_center) continue;
+        const eventId = inst.relationships.event.data.id;
+        if (seenEvents.has(eventId)) continue;
+        seenEvents.add(eventId);
         const a = inst.attributes;
         events.push({
           id: inst.id,
+          eventId,
           name: a.name || ev.name,
           startsAt: a.published_starts_at || a.starts_at,
           endsAt: a.published_ends_at || a.ends_at,
