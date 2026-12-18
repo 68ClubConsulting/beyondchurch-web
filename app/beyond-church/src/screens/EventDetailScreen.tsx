@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Linking } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import * as WebBrowser from 'expo-web-browser';
 import { useTheme } from '../hooks/useTheme';
 import { FontSize, FontWeight, Spacing, Radius } from '../theme';
 import type { RootStackParamList } from '../navigation/AppNavigator';
@@ -19,7 +20,7 @@ export default function EventDetailScreen({ route }: Props) {
     : `${start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} – ${end.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
 
   // Signup button only when the event actually has registration.
-  // TODO: open in an in-app browser (expo-web-browser) so people come straight back.
+  // Opens in a browser sheet inside the app, so people come straight back when done.
   const signupUrl = event.registrationUrl;
   const mapsUrl = event.location ? `https://maps.apple.com/?q=${encodeURIComponent(event.location)}` : null;
 
@@ -40,7 +41,7 @@ export default function EventDetailScreen({ route }: Props) {
         )}
 
         {signupUrl && (
-          <TouchableOpacity style={[styles.button, { backgroundColor: colors.accent }]} onPress={() => Linking.openURL(signupUrl)}>
+          <TouchableOpacity style={[styles.button, { backgroundColor: colors.accent }]} onPress={() => WebBrowser.openBrowserAsync(signupUrl)}>
             <Text style={[styles.buttonText, { color: colors.accentText }]}>Sign Up</Text>
           </TouchableOpacity>
         )}
