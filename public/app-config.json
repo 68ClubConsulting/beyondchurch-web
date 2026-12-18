@@ -1,8 +1,126 @@
 {
-  "_note": "Edit this file to change what the app and website show. No app update needed. Each January, swap in the new year's playlist IDs.",
+  "_note": "Edit this file to change what the app and website show. No app update needed. Each January, swap in the new year's Sunday/Midweek playlist IDs. Add a new series at the TOP of 'series' when it starts.",
   "sermonTabs": [
-    { "label": "Sunday", "playlistId": "PLQGKMpEwS8BjAtTaDJ6QToO9M-XqayJvB", "playlistName": "Sunday Sermons 2026" },
-    { "label": "Midweek", "playlistId": "PLQGKMpEwS8BhFPohuJbOgkVCjTDTNQdHr", "playlistName": "Midweek Sermons 2026" }
+    {
+      "label": "Sunday",
+      "playlistId": "PLQGKMpEwS8BjAtTaDJ6QToO9M-XqayJvB",
+      "playlistName": "Sunday Sermons 2026"
+    },
+    {
+      "label": "Midweek",
+      "playlistId": "PLQGKMpEwS8BhFPohuJbOgkVCjTDTNQdHr",
+      "playlistName": "Midweek Sermons 2026"
+    }
   ],
-  "youtubeChannelUrl": "https://www.youtube.com/@BeyondChurch"
+  "youtubeChannelUrl": "https://www.youtube.com/@BeyondChurch",
+  "series": [
+    {
+      "name": "Emmanuel",
+      "playlistId": "PLEplBY_vSiEw"
+    },
+    {
+      "name": "Fully His",
+      "playlistId": "PLGrF5eoclaTI"
+    },
+    {
+      "name": "I Said To Myself",
+      "playlistId": "PLG8fLtR3wrQk"
+    },
+    {
+      "name": "Fixed Eyes",
+      "playlistId": "PLQGKMpEwS8BjMsEAe37EomFFeH7x_B7tE"
+    },
+    {
+      "name": "First (The Series)",
+      "playlistId": "PLQGKMpEwS8Bjfn4X5WnUkTH-TyS0iGzde"
+    },
+    {
+      "name": "Letters To The Church",
+      "playlistId": "PLQGKMpEwS8BjxWCU0VO6ZToj2jvdqpyWY"
+    },
+    {
+      "name": "Tests & Trials",
+      "playlistId": "PLQGKMpEwS8BiRNcwA3RbU3AheI7GTNtfa"
+    },
+    {
+      "name": "Fish Stories",
+      "playlistId": "PLQGKMpEwS8Bj0Hk9t0O5tLA3U_cKgzf9R"
+    },
+    {
+      "name": "Family Blueprint: Built to Last",
+      "playlistId": "PLQGKMpEwS8BgbkM3fI21Myh4xQHdjxV9w"
+    },
+    {
+      "name": "[BEYOND]",
+      "playlistId": "PLQGKMpEwS8BgbdUA7xZKoVbXRGfS5rjXM"
+    },
+    {
+      "name": "Blessings & Cursings",
+      "playlistId": "PLQGKMpEwS8BjZ-BlCuteTINlTbUpotmfH"
+    },
+    {
+      "name": "Joy & Peace in Believing",
+      "playlistId": "PLQGKMpEwS8BiYFMxAHUhf1LNoewethjeP"
+    },
+    {
+      "name": "God Loves You",
+      "playlistId": "PLQGKMpEwS8Biub-ZrUdsnFOeu8VEb7eOt"
+    },
+    {
+      "name": "Back to Faith School",
+      "playlistId": "PLQGKMpEwS8Bi39-fMLSK1mxb5SCjnYKQc"
+    },
+    {
+      "name": "Whole Family",
+      "playlistId": "PLQGKMpEwS8Bi59rfsfb0NazK94JPkcWOI"
+    },
+    {
+      "name": "House In Order",
+      "playlistId": "PLQGKMpEwS8BjocisQb94TxbgLc2uGWoVt"
+    },
+    {
+      "name": "Start with One",
+      "playlistId": "PLQGKMpEwS8Bha13aBEeISPv63-CI4ewV-"
+    },
+    {
+      "name": "Arrival of the King",
+      "playlistId": "PLQGKMpEwS8BjQ58rUP7g9pNjRupEkkuMa"
+    },
+    {
+      "name": "Windows of Heaven",
+      "playlistId": "PLQGKMpEwS8BhCWLbUTbRQHOHfbObib6PX"
+    },
+    {
+      "name": "Vision [2023]",
+      "playlistId": "PLQGKMpEwS8BjKvKPfP2fzTNFF8VROnBoy"
+    },
+    {
+      "name": "I AM",
+      "playlistId": "PLQGKMpEwS8BgGuQXTzK190h50TAdONEib"
+    },
+    {
+      "name": "Fight To Be Together",
+      "playlistId": "PLQGKMpEwS8Bh5TBnliiyE8fvW_QYpUtRG"
+    },
+    {
+      "name": "Authority of the Believer",
+      "playlistId": "PLQGKMpEwS8Bi4ble71ErhSHLyAzUyTMvr"
+    },
+    {
+      "name": "A Healthy You",
+      "playlistId": "PLQGKMpEwS8Bik5gpw6Zn03LVCS3ofhe0F"
+    },
+    {
+      "name": "Remodel Me",
+      "playlistId": "PLQGKMpEwS8Bi-DTC9TPIyKsGAYOHhhQO5"
+    },
+    {
+      "name": "Marriage Matters",
+      "playlistId": "PLQGKMpEwS8BgNLinfYxOkEXKjBtrcsB4c"
+    },
+    {
+      "name": "Family Matters",
+      "playlistId": "PLQGKMpEwS8BjCiMjA4IcvBd6NMt0ltVRx"
+    }
+  ]
 }

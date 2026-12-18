@@ -3,9 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { APP_CONFIG_URL, DEFAULT_SERMON_TABS } from '../data/content';
 
 export type SermonTab = { label: string; playlistId: string };
-type AppConfig = { sermonTabs: SermonTab[]; youtubeChannelUrl: string };
+export type Series = { name: string; playlistId: string };
+type AppConfig = { sermonTabs: SermonTab[]; series: Series[]; youtubeChannelUrl: string };
 
-const DEFAULTS: AppConfig = { sermonTabs: DEFAULT_SERMON_TABS, youtubeChannelUrl: 'https://www.youtube.com/@BeyondChurch' };
+const DEFAULTS: AppConfig = { sermonTabs: DEFAULT_SERMON_TABS, series: [], youtubeChannelUrl: 'https://www.youtube.com/@BeyondChurch' };
 const KEY = 'bc:app-config:v1';
 
 export function useAppConfig() {

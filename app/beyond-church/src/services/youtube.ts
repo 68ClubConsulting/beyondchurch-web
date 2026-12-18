@@ -10,13 +10,14 @@ export type Sermon = {
   series: string | null;
   speaker: string | null;
   publishedAt: string; // ISO date
-  thumbnailUrl: string;
+  thumbnailUrl: string; // 320x180, always exists
+  largeThumbnailUrl: string; // 1280x720, exists for HD uploads
   watchUrl: string;
 };
 
 const CHANNEL_FEED = `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`;
 const playlistFeed = (id: string) => `https://www.youtube.com/feeds/videos.xml?playlist_id=${id}`;
-const CACHE_KEY = 'bc:sermons:v2';
+const CACHE_KEY = 'bc:sermons:v3';
 
 // Splits the church's title format:
 //   "Title - Series (Part N) - Speaker - 12.13.26"  or  "Title - Speaker - 12.09.26"
@@ -59,9 +60,9 @@ export function parseFeed(xml: string): Sermon[] {
       title,
       ...splitTitle(title),
       publishedAt: pick(e, /<published>([^<]+)<\/published>/),
-      thumbnailUrl:
-        pick(e, /<media:thumbnail[^>]*url="([^"]+)"/) ||
-        `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      // The feed's own thumbnail is 4:3 with black bars; these are true 16:9.
+      thumbnailUrl: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+      largeThumbnailUrl: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
       watchUrl: `https://www.youtube.com/watch?v=${id}`,
     });
   }

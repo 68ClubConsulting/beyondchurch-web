@@ -11,6 +11,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
+import VideoThumb from '../components/VideoThumb';
 import { FontSize, FontWeight, Spacing, Radius } from '../theme';
 import { useSermons } from '../hooks/useSermons';
 import { useAppConfig } from '../hooks/useAppConfig';
@@ -20,8 +21,16 @@ export default function WatchScreen() {
   const { colors } = useTheme();
   const config = useAppConfig();
   const [tabIndex, setTabIndex] = useState(0);
-  const tab = config.sermonTabs[Math.min(tabIndex, config.sermonTabs.length - 1)];
-  const { sermons, loading, error, reload } = useSermons(tab.playlistId);
+  const [openSeries, setOpenSeries] = useState<string | null>(null); // playlistId of the series being viewed
+  const tabs = [...config.sermonTabs, ...(config.series.length ? [{ label: 'Series', playlistId: '__series__' }] : [])];
+  const tab = tabs[Math.min(tabIndex, tabs.length - 1)];
+  const onSeriesTab = tab.playlistId === '__series__';
+  const showSeriesList = onSeriesTab && !openSeries;
+  const activePlaylist = onSeriesTab ? openSeries ?? undefined : tab.playlistId;
+  const feed = useSermons(showSeriesList ? config.sermonTabs[0]?.playlistId : activePlaylist);
+  const { loading, error, reload } = feed;
+  const sermons = showSeriesList ? [] : feed.sermons;
+  const openSeriesName = config.series.find((x) => x.playlistId === openSeries)?.name;
   const meta = (s: { series: string | null; speaker: string | null; publishedAt: string }) =>
     [s.series, s.speaker, formatDate(s.publishedAt)].filter(Boolean).join(' · ');
   const styles = makeStyles(colors);
@@ -36,12 +45,15 @@ export default function WatchScreen() {
       refreshControl={<RefreshControl refreshing={loading && sermons.length > 0} onRefresh={reload} />}
     >
       <View style={styles.filters}>
-        {config.sermonTabs.map((t, i) => {
+        {tabs.map((t, i) => {
           const active = i === tabIndex;
           return (
             <TouchableOpacity
               key={t.playlistId}
-              onPress={() => setTabIndex(i)}
+              onPress={() => {
+                setTabIndex(i);
+                setOpenSeries(null);
+              }}
               style={[styles.filterChip, { backgroundColor: active ? colors.accent : colors.surface, borderColor: active ? colors.accent : colors.border }]}
             >
               <Text style={[styles.filterText, { color: active ? colors.accentText : colors.textSecondary }]}>{t.label}</Text>
@@ -50,11 +62,30 @@ export default function WatchScreen() {
         })}
       </View>
 
-      {loading && sermons.length === 0 && (
+      {showSeriesList &&
+        config.series.map((sr) => (
+          <TouchableOpacity
+            key={sr.playlistId}
+            style={[styles.sermonRow, { borderBottomColor: colors.border }]}
+            onPress={() => setOpenSeries(sr.playlistId)}
+          >
+            <Text style={[styles.sermonTitle, { color: colors.text, flex: 1 }]}>{sr.name}</Text>
+            <Text style={{ color: colors.textMuted, fontSize: FontSize.lg }}>›</Text>
+          </TouchableOpacity>
+        ))}
+
+      {onSeriesTab && openSeries && (
+        <TouchableOpacity onPress={() => setOpenSeries(null)} style={{ paddingHorizontal: Spacing.md, paddingTop: Spacing.md }}>
+          <Text style={{ color: colors.accent, fontWeight: FontWeight.semibold }}>‹ All series</Text>
+          <Text style={[styles.featuredTitle, { color: colors.text, marginTop: 4 }]}>{openSeriesName}</Text>
+        </TouchableOpacity>
+      )}
+
+      {!showSeriesList && loading && sermons.length === 0 && (
         <ActivityIndicator style={{ marginTop: Spacing.xl }} color={colors.accent} />
       )}
 
-      {error && sermons.length === 0 && (
+      {!showSeriesList && error && sermons.length === 0 && (
         <TouchableOpacity onPress={reload} style={{ padding: Spacing.lg }}>
           <Text style={[styles.moreNote, { color: colors.textSecondary }]}>
             Couldn't load messages ({error}). Tap to try again.
@@ -69,7 +100,7 @@ export default function WatchScreen() {
           activeOpacity={0.85}
         >
           <View style={styles.featuredThumb}>
-            <Image source={{ uri: latest.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <VideoThumb key={latest.id} large={latest.largeThumbnailUrl} small={latest.thumbnailUrl} />
             <View style={styles.featuredBadge}>
               <Text style={styles.featuredBadgeText}>LATEST</Text>
             </View>
@@ -101,7 +132,7 @@ export default function WatchScreen() {
         </TouchableOpacity>
       ))}
 
-      {sermons.length > 0 && (
+      {(sermons.length > 0 || showSeriesList) && (
         <TouchableOpacity onPress={() => Linking.openURL(config.youtubeChannelUrl)}>
           <Text style={[styles.moreNote, { color: colors.accent }]}>Full archive on YouTube →</Text>
         </TouchableOpacity>
@@ -123,7 +154,8 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
       overflow: 'hidden',
     },
     featuredThumb: {
-      height: 200,
+      width: '100%',
+      aspectRatio: 16 / 9,
       overflow: 'hidden',
       backgroundColor: '#0d0d1a',
       alignItems: 'center',
@@ -163,8 +195,8 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
       alignItems: 'center',
     },
     sermonThumb: {
-      width: 80,
-      height: 56,
+      width: 96,
+      aspectRatio: 16 / 9,
       backgroundColor: '#1a1a2e',
       borderRadius: Radius.sm,
       alignItems: 'center',

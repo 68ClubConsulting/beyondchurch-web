@@ -10,6 +10,7 @@ import {
   Linking,
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
+import VideoThumb from '../components/VideoThumb';
 import { FontSize, FontWeight, Spacing, Radius, BrandColors } from '../theme';
 import { CONTENT } from '../data/content';
 import { useSermons } from '../hooks/useSermons';
@@ -44,7 +45,7 @@ export default function HomeScreen() {
           onPress={() => latest && Linking.openURL(latest.watchUrl)}
         >
           {latest && (
-            <Image source={{ uri: latest.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <VideoThumb key={latest.id} large={latest.largeThumbnailUrl} small={latest.thumbnailUrl} />
           )}
           <Text style={styles.heroThumbLabel}>▶</Text>
         </TouchableOpacity>
@@ -155,7 +156,7 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
     },
     heroThumb: {
       width: '100%',
-      height: 200,
+      aspectRatio: 16 / 9,
       backgroundColor: BrandColors.charcoal,
       alignItems: 'center',
       justifyContent: 'center',
