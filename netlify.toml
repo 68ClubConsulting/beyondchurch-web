@@ -1,0 +1,14 @@
+# Netlify site for Beyond Church shared data (app + website).
+# No build step: Netlify serves /public and deploys the functions below.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Friendly URL: https://<site>.netlify.app/api/events
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
