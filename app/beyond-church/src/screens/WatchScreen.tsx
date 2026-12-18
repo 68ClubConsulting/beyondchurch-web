@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -13,11 +13,17 @@ import {
 import { useTheme } from '../hooks/useTheme';
 import { FontSize, FontWeight, Spacing, Radius } from '../theme';
 import { useSermons } from '../hooks/useSermons';
+import { useAppConfig } from '../hooks/useAppConfig';
 import { formatDate } from '../services/youtube';
 
 export default function WatchScreen() {
   const { colors } = useTheme();
-  const { sermons, loading, error, reload } = useSermons();
+  const config = useAppConfig();
+  const [tabIndex, setTabIndex] = useState(0);
+  const tab = config.sermonTabs[Math.min(tabIndex, config.sermonTabs.length - 1)];
+  const { sermons, loading, error, reload } = useSermons(tab.playlistId);
+  const meta = (s: { series: string | null; speaker: string | null; publishedAt: string }) =>
+    [s.series, s.speaker, formatDate(s.publishedAt)].filter(Boolean).join(' · ');
   const styles = makeStyles(colors);
 
   const latest = sermons[0];
@@ -29,6 +35,21 @@ export default function WatchScreen() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={loading && sermons.length > 0} onRefresh={reload} />}
     >
+      <View style={styles.filters}>
+        {config.sermonTabs.map((t, i) => {
+          const active = i === tabIndex;
+          return (
+            <TouchableOpacity
+              key={t.playlistId}
+              onPress={() => setTabIndex(i)}
+              style={[styles.filterChip, { backgroundColor: active ? colors.accent : colors.surface, borderColor: active ? colors.accent : colors.border }]}
+            >
+              <Text style={[styles.filterText, { color: active ? colors.accentText : colors.textSecondary }]}>{t.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
       {loading && sermons.length === 0 && (
         <ActivityIndicator style={{ marginTop: Spacing.xl }} color={colors.accent} />
       )}
@@ -49,16 +70,13 @@ export default function WatchScreen() {
         >
           <View style={styles.featuredThumb}>
             <Image source={{ uri: latest.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            <Text style={styles.featuredPlay}>▶</Text>
             <View style={styles.featuredBadge}>
               <Text style={styles.featuredBadgeText}>LATEST</Text>
             </View>
           </View>
           <View style={styles.featuredMeta}>
-            <Text style={[styles.featuredTitle, { color: colors.text }]}>{latest.title}</Text>
-            <Text style={[styles.featuredSub, { color: colors.textSecondary }]}>
-              {formatDate(latest.publishedAt)}
-            </Text>
+            <Text style={[styles.featuredTitle, { color: colors.text }]}>{latest.shortTitle}</Text>
+            <Text style={[styles.featuredSub, { color: colors.textSecondary }]}>{meta(latest)}</Text>
           </View>
         </TouchableOpacity>
       )}
@@ -74,18 +92,18 @@ export default function WatchScreen() {
           </View>
           <View style={styles.sermonMeta}>
             <Text style={[styles.sermonTitle, { color: colors.text }]} numberOfLines={2}>
-              {sermon.title}
+              {sermon.shortTitle}
             </Text>
-            <Text style={[styles.sermonSub, { color: colors.textSecondary }]}>
-              {formatDate(sermon.publishedAt)}
+            <Text style={[styles.sermonSub, { color: colors.textSecondary }]} numberOfLines={1}>
+              {meta(sermon)}
             </Text>
           </View>
         </TouchableOpacity>
       ))}
 
       {sermons.length > 0 && (
-        <TouchableOpacity onPress={() => Linking.openURL('https://www.youtube.com/c/BeyondChurch')}>
-          <Text style={[styles.moreNote, { color: colors.accent }]}>See everything on YouTube →</Text>
+        <TouchableOpacity onPress={() => Linking.openURL(config.youtubeChannelUrl)}>
+          <Text style={[styles.moreNote, { color: colors.accent }]}>Full archive on YouTube →</Text>
         </TouchableOpacity>
       )}
     </ScrollView>
@@ -128,6 +146,9 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
       letterSpacing: 1,
     },
     featuredMeta: { padding: Spacing.md },
+    filters: { flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.md, paddingTop: Spacing.md },
+    filterChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: Radius.full, borderWidth: 1 },
+    filterText: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
     featuredSeries: { fontSize: FontSize.xs, fontWeight: FontWeight.bold, letterSpacing: 2, marginBottom: 4 },
     featuredTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.black, marginBottom: 4 },
     featuredSub: { fontSize: FontSize.sm },

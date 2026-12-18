@@ -15,13 +15,19 @@ import { CONTENT } from '../data/content';
 import { useSermons } from '../hooks/useSermons';
 import { formatDate } from '../services/youtube';
 import { useEvents } from '../hooks/useEvents';
+import { useAppConfig } from '../hooks/useAppConfig';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/AppNavigator';
 import { eventDateParts } from '../services/events';
 
 const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
   const { colors } = useTheme();
-  const { sermons } = useSermons();
+  const config = useAppConfig();
+  const { sermons } = useSermons(config.sermonTabs[0]?.playlistId); // latest Sunday message, no livestreams
+  const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const latest = sermons[0];
   const { events, loading: eventsLoading, error: eventsError, reload: reloadEvents } = useEvents();
 
@@ -44,8 +50,10 @@ export default function HomeScreen() {
         </TouchableOpacity>
         <View style={styles.heroMeta}>
           <Text style={styles.heroSeries}>LATEST MESSAGE</Text>
-          <Text style={styles.heroTitle}>{latest ? latest.title : 'Loading…'}</Text>
-          <Text style={styles.heroSpeaker}>{latest ? formatDate(latest.publishedAt) : ' '}</Text>
+          <Text style={styles.heroTitle}>{latest ? latest.shortTitle : 'Loading…'}</Text>
+          <Text style={styles.heroSpeaker}>
+            {latest ? [latest.series, latest.speaker, formatDate(latest.publishedAt)].filter(Boolean).join(' · ') : ' '}
+          </Text>
           <TouchableOpacity
             style={styles.watchBtn}
             disabled={!latest}
@@ -88,13 +96,11 @@ export default function HomeScreen() {
       )}
       {events.slice(0, 5).map((ev) => {
         const d = eventDateParts(ev.startsAt);
-        const link = ev.registrationUrl || ev.churchCenterUrl;
         return (
           <TouchableOpacity
             key={ev.id}
             style={styles.eventRow}
-            disabled={!link}
-            onPress={() => link && Linking.openURL(link)}
+            onPress={() => nav.navigate('EventDetail', { event: ev })}
           >
             <View style={[styles.eventDate, { backgroundColor: colors.accent }]}>
               <Text style={[styles.eventDateNum, { color: colors.accentText }]}>{d.day}</Text>

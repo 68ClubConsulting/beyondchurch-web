@@ -7,6 +7,15 @@ export const YOUTUBE_CHANNEL_ID = 'UCo2N4TauinCuFzGyyCk4SjQ'; // read from youtu
 // Shared data service on Netlify (same data feeds the website)
 export const DATA_API_BASE = 'https://beyondchurch.netlify.app/api';
 
+// Editable without an app update: beyondchurch-web/public/app-config.json
+export const APP_CONFIG_URL = 'https://beyondchurch.netlify.app/app-config.json';
+
+// Used until the config loads (or if it can't).
+export const DEFAULT_SERMON_TABS = [
+  { label: 'Sunday', playlistId: 'PLQGKMpEwS8BjAtTaDJ6QToO9M-XqayJvB' },
+  { label: 'Midweek', playlistId: 'PLQGKMpEwS8BhFPohuJbOgkVCjTDTNQdHr' },
+];
+
 export const CONTENT = {
   // --- Update these weekly ---
   LATEST_SERMON_ID: 'rI-dujRBYE4',

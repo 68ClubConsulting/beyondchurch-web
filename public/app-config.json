@@ -1,0 +1,8 @@
+{
+  "_note": "Edit this file to change what the app and website show. No app update needed. Each January, swap in the new year's playlist IDs.",
+  "sermonTabs": [
+    { "label": "Sunday", "playlistId": "PLQGKMpEwS8BjAtTaDJ6QToO9M-XqayJvB", "playlistName": "Sunday Sermons 2026" },
+    { "label": "Midweek", "playlistId": "PLQGKMpEwS8BhFPohuJbOgkVCjTDTNQdHr", "playlistName": "Midweek Sermons 2026" }
+  ],
+  "youtubeChannelUrl": "https://www.youtube.com/@BeyondChurch"
+}
