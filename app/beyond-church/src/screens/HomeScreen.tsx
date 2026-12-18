@@ -14,6 +14,8 @@ import { FontSize, FontWeight, Spacing, Radius, BrandColors } from '../theme';
 import { CONTENT } from '../data/content';
 import { useSermons } from '../hooks/useSermons';
 import { formatDate } from '../services/youtube';
+import { useEvents } from '../hooks/useEvents';
+import { eventDateParts } from '../services/events';
 
 const { width } = Dimensions.get('window');
 
@@ -21,6 +23,7 @@ export default function HomeScreen() {
   const { colors } = useTheme();
   const { sermons } = useSermons();
   const latest = sermons[0];
+  const { events, loading: eventsLoading } = useEvents();
 
   const styles = makeStyles(colors);
 
@@ -70,28 +73,38 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      {/* Upcoming Events — stub */}
+      {/* Upcoming Events — published PCO Calendar events via Netlify */}
       <Text style={styles.sectionHeader}>Upcoming</Text>
-      {['Beyond Kids Check-In Sunday', 'Wednesday Night', 'Frontline Men'].map(
-        (title, i) => (
-          <TouchableOpacity key={i} style={styles.eventRow}>
+      {events.length === 0 && (
+        <Text style={[styles.eventTime, { marginHorizontal: Spacing.md, marginBottom: Spacing.md }]}>
+          {eventsLoading ? 'Loading events…' : 'No upcoming events posted yet.'}
+        </Text>
+      )}
+      {events.slice(0, 5).map((ev) => {
+        const d = eventDateParts(ev.startsAt);
+        const link = ev.registrationUrl || ev.churchCenterUrl;
+        return (
+          <TouchableOpacity
+            key={ev.id}
+            style={styles.eventRow}
+            disabled={!link}
+            onPress={() => link && Linking.openURL(link)}
+          >
             <View style={[styles.eventDate, { backgroundColor: colors.accent }]}>
-              <Text style={[styles.eventDateNum, { color: colors.accentText }]}>
-                {22 + i}
-              </Text>
-              <Text style={[styles.eventDateMon, { color: colors.accentText }]}>
-                NOV
-              </Text>
+              <Text style={[styles.eventDateNum, { color: colors.accentText }]}>{d.day}</Text>
+              <Text style={[styles.eventDateMon, { color: colors.accentText }]}>{d.month}</Text>
             </View>
             <View style={styles.eventInfo}>
-              <Text style={[styles.eventTitle, { color: colors.text }]}>{title}</Text>
+              <Text style={[styles.eventTitle, { color: colors.text }]}>{ev.name}</Text>
               <Text style={[styles.eventTime, { color: colors.textSecondary }]}>
-                9:30 AM · Beyond Church
+                {ev.allDay ? 'All day' : d.time}
+                {ev.recurrence ? ` · ${ev.recurrence}` : ''}
+                {ev.location ? ` · ${ev.location}` : ''}
               </Text>
             </View>
           </TouchableOpacity>
-        )
-      )}
+        );
+      })}
 
       {/* Today's Devotional — stub */}
       <Text style={styles.sectionHeader}>Today's Devotional</Text>

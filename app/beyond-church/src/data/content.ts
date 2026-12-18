@@ -4,6 +4,9 @@
 
 export const YOUTUBE_CHANNEL_ID = 'UCo2N4TauinCuFzGyyCk4SjQ'; // read from youtube.com/c/BeyondChurch (Dec 18 2026); the app shows an error if the feed fails
 
+// Shared data service on Netlify (same data feeds the website)
+export const DATA_API_BASE = 'https://beyondchurch.netlify.app/api';
+
 export const CONTENT = {
   // --- Update these weekly ---
   LATEST_SERMON_ID: 'rI-dujRBYE4',
