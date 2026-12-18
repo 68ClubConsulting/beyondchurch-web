@@ -23,7 +23,7 @@ export default function HomeScreen() {
   const { colors } = useTheme();
   const { sermons } = useSermons();
   const latest = sermons[0];
-  const { events, loading: eventsLoading } = useEvents();
+  const { events, loading: eventsLoading, error: eventsError, reload: reloadEvents } = useEvents();
 
   const styles = makeStyles(colors);
 
@@ -40,7 +40,7 @@ export default function HomeScreen() {
           {latest && (
             <Image source={{ uri: latest.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           )}
-          <Text style={styles.heroThumbLabel}>▶  Latest Message</Text>
+          <Text style={styles.heroThumbLabel}>▶</Text>
         </TouchableOpacity>
         <View style={styles.heroMeta}>
           <Text style={styles.heroSeries}>LATEST MESSAGE</Text>
@@ -76,9 +76,15 @@ export default function HomeScreen() {
       {/* Upcoming Events — published PCO Calendar events via Netlify */}
       <Text style={styles.sectionHeader}>Upcoming</Text>
       {events.length === 0 && (
-        <Text style={[styles.eventTime, { marginHorizontal: Spacing.md, marginBottom: Spacing.md }]}>
-          {eventsLoading ? 'Loading events…' : 'No upcoming events posted yet.'}
-        </Text>
+        <TouchableOpacity onPress={reloadEvents} disabled={eventsLoading}>
+          <Text style={[styles.eventTime, { color: colors.textSecondary, marginHorizontal: Spacing.md, marginBottom: Spacing.md }]}>
+            {eventsLoading
+              ? 'Loading events…'
+              : eventsError
+              ? `Couldn't load events (${eventsError}). Tap to retry.`
+              : 'No upcoming events posted yet. Tap to refresh.'}
+          </Text>
+        </TouchableOpacity>
       )}
       {events.slice(0, 5).map((ev) => {
         const d = eventDateParts(ev.startsAt);
@@ -151,8 +157,9 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
     },
     heroThumbLabel: {
       color: '#fff',
-      fontSize: FontSize.lg,
-      fontWeight: FontWeight.semibold,
+      fontSize: 44,
+      textShadowColor: 'rgba(0,0,0,0.5)',
+      textShadowRadius: 8,
     },
     heroMeta: { padding: Spacing.md },
     heroSeries: {
