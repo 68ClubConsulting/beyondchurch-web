@@ -14,7 +14,9 @@ import GiveScreen from '../screens/GiveScreen';
 import ConnectScreen from '../screens/ConnectScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import EventDetailScreen from '../screens/EventDetailScreen';
+import GrowDayScreen from '../screens/GrowDayScreen';
 import type { ChurchEvent } from '../services/events';
+import type { GrowContent } from '../services/grow';
 
 export type RootTabParamList = {
   Home: undefined;
@@ -28,6 +30,7 @@ export type RootStackParamList = {
   Tabs: undefined;
   Settings: undefined;
   EventDetail: { event: ChurchEvent };
+  GrowDay: { content: GrowContent; index: number };
 };
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
@@ -118,6 +121,17 @@ export default function AppNavigator() {
           component={SettingsScreen}
           options={{
             title: 'Settings',
+            headerStyle: { backgroundColor: colors.surface },
+            headerTitleStyle: { color: colors.text },
+            headerTintColor: colors.text,
+            headerShadowVisible: false,
+          }}
+        />
+        <Stack.Screen
+          name="GrowDay"
+          component={GrowDayScreen}
+          options={{
+            title: 'Grow',
             headerStyle: { backgroundColor: colors.surface },
             headerTitleStyle: { color: colors.text },
             headerTintColor: colors.text,

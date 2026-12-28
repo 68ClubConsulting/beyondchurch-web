@@ -1,194 +1,139 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  SectionList,
-} from 'react-native';
+import React from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import * as WebBrowser from 'expo-web-browser';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../hooks/useTheme';
+import { useGrow } from '../hooks/useGrow';
+import { doneKey, todayIndex } from '../services/grow';
 import { FontSize, FontWeight, Spacing, Radius } from '../theme';
-
-type Tab = 'devotional' | 'plan';
-
-// Stub data — replace with fetched JSON from GitHub content/ files
-const STUB_DEVOTIONAL = {
-  date: 'November 21, 2026',
-  title: 'A Place to Land',
-  scripture: 'Psalm 23:1-3',
-  version: 'NLT',
-  scriptureText:
-    '"The Lord is my shepherd; I have all that I need. He lets me rest in green meadows; he leads me beside peaceful streams. He renews my strength. He guides me along right paths, bringing honor to his name."',
-  body: "David didn't write this psalm from a palace. He wrote it from memory — the memory of what it felt like to be small, exposed, and dependent on something bigger than himself. The image of a shepherd wasn't a metaphor for comfort alone. It was a metaphor for trust earned over time.\n\nWhat does it look like for you to trust that there's enough — enough grace, enough direction, enough strength — for today?",
-  author: 'Landon Parker',
-};
-
-const STUB_PLAN_WEEKS = [
-  {
-    title: 'Week 47 · Nov 18–24',
-    data: [
-      { day: 'Mon Nov 18', passages: ['Matthew 5:1-12', 'Psalm 1'], done: true },
-      { day: 'Tue Nov 19', passages: ['Matthew 5:13-20', 'Proverbs 3:1-10'], done: true },
-      { day: 'Wed Nov 20', passages: ['Matthew 5:21-48', 'Psalm 23'], done: true },
-      { day: 'Thu Nov 21', passages: ['Matthew 6:1-18', 'Isaiah 40:28-31'], done: false },
-      { day: 'Fri Nov 22', passages: ['Matthew 6:19-34', 'Psalm 46'], done: false },
-      { day: 'Sat Nov 23', passages: ['Matthew 7:1-14'], done: false },
-      { day: 'Sun Nov 24', passages: ['Matthew 7:15-29', 'Psalm 100'], done: false },
-    ],
-  },
-];
+import type { RootStackParamList } from '../navigation/AppNavigator';
 
 export default function GrowScreen() {
   const { colors } = useTheme();
-  const [tab, setTab] = useState<Tab>('devotional');
-  const styles = makeStyles(colors);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { content, done, loading, error, reload } = useGrow();
+  const week = content?.week ?? null;
+
+  if (!content && loading) {
+    return (
+      <View style={[styles.center, { backgroundColor: colors.background }]}>
+        <ActivityIndicator color={colors.accent} />
+      </View>
+    );
+  }
+
+  const today = week ? todayIndex(week) : 0;
+  const todayDay = week?.days[today];
+  const openDay = (index: number) => week && content && navigation.navigate('GrowDay', { content, index });
 
   return (
-    <View style={styles.container}>
-      {/* Tab Switcher */}
-      <View style={[styles.tabRow, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        {(['devotional', 'plan'] as Tab[]).map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.tab, t === tab && { borderBottomColor: colors.accent }]}
-            onPress={() => setTab(t)}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                { color: t === tab ? colors.accent : colors.textSecondary },
-              ]}
-            >
-              {t === 'devotional' ? 'Daily Devotional' : 'Bible Plan'}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.background }}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.accent} />}
+    >
+      {!content && error && (
+        <Text style={[styles.note, { color: colors.textSecondary }]}>Couldn't load Grow right now. Pull down to try again.</Text>
+      )}
 
-      {tab === 'devotional' ? (
-        <ScrollView contentContainerStyle={styles.devContent}>
-          <Text style={[styles.devDate, { color: colors.accent }]}>{STUB_DEVOTIONAL.date}</Text>
-          <Text style={[styles.devTitle, { color: colors.text }]}>{STUB_DEVOTIONAL.title}</Text>
-          <Text style={[styles.devRef, { color: colors.textSecondary }]}>
-            {STUB_DEVOTIONAL.scripture} · {STUB_DEVOTIONAL.version}
-          </Text>
-          <View style={[styles.scriptureBlock, { backgroundColor: colors.surface, borderLeftColor: colors.accent }]}>
-            <Text style={[styles.scriptureText, { color: colors.text }]}>
-              {STUB_DEVOTIONAL.scriptureText}
-            </Text>
-          </View>
-          <Text style={[styles.devBody, { color: colors.text }]}>{STUB_DEVOTIONAL.body}</Text>
-          {STUB_DEVOTIONAL.author && (
-            <Text style={[styles.devAuthor, { color: colors.textMuted }]}>
-              — {STUB_DEVOTIONAL.author}
-            </Text>
-          )}
-          <TouchableOpacity style={[styles.prayerBtn, { backgroundColor: colors.accent }]}>
-            <Text style={[styles.prayerBtnText, { color: colors.accentText }]}>
-              Mark as Read
-            </Text>
+      {week && todayDay && (
+        <>
+          <Text style={[styles.eyebrow, { color: colors.accent }]}>THIS WEEK</Text>
+          <TouchableOpacity
+            style={[styles.card, { backgroundColor: colors.surface }]}
+            onPress={() => openDay(today)}
+            accessibilityRole="button"
+            accessibilityLabel={`Open day ${todayDay.day}, ${todayDay.title}`}
+          >
+            <Text style={[styles.cardMeta, { color: colors.textSecondary }]}>From Sunday's message · {week.message}</Text>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{week.title}</Text>
+            <View style={styles.cardRow}>
+              <Text style={[styles.cardDay, { color: colors.text }]}>
+                Day {todayDay.day} · {todayDay.title}
+              </Text>
+              <View style={[styles.pill, { backgroundColor: colors.accent }]}>
+                <Text style={[styles.pillText, { color: colors.accentText }]}>
+                  {done[doneKey(week.id, todayDay.day)] ? 'Read again' : 'Start today'}
+                </Text>
+              </View>
+            </View>
           </TouchableOpacity>
-        </ScrollView>
-      ) : (
-        <SectionList
-          sections={STUB_PLAN_WEEKS}
-          keyExtractor={(item, i) => `${item.day}-${i}`}
-          renderSectionHeader={({ section }) => (
-            <View style={[styles.weekHeader, { backgroundColor: colors.background }]}>
-              <Text style={[styles.weekHeaderText, { color: colors.textSecondary }]}>
-                {section.title}
+
+          <View style={[styles.list, { backgroundColor: colors.surface }]}>
+            {week.days.map((d, i) => {
+              const isDone = !!done[doneKey(week.id, d.day)];
+              const isToday = i === today;
+              const ring = isDone || isToday ? colors.accent : colors.textMuted;
+              return (
+                <TouchableOpacity
+                  key={d.day}
+                  style={[styles.row, i < week.days.length - 1 && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth }]}
+                  onPress={() => openDay(i)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Day ${d.day}, ${d.title}${isDone ? ', completed' : ''}`}
+                >
+                  <View style={[styles.circle, { borderColor: ring, backgroundColor: isDone ? colors.accent : 'transparent' }]}>
+                    {isDone ? (
+                      <Ionicons name="checkmark" size={14} color={colors.accentText} />
+                    ) : (
+                      <Text style={[styles.circleText, { color: ring }]}>{d.day}</Text>
+                    )}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.rowTitle, { color: colors.text }]}>{d.title}</Text>
+                    <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
+                      {d.weekday.slice(0, 3)} · {d.readings.map((r) => r.label).join('; ')}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </>
+      )}
+
+      {content?.yearPlan && (
+        <>
+          <Text style={[styles.eyebrow, { color: colors.textSecondary, marginTop: Spacing.lg }]}>READ THE BIBLE IN 2027</Text>
+          <TouchableOpacity
+            style={[styles.card, styles.planCard, { backgroundColor: colors.surface }]}
+            onPress={() => content.yearPlan && WebBrowser.openBrowserAsync(content.yearPlan.url)}
+            accessibilityRole="link"
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.planTitle, { color: colors.text }]}>{content.yearPlan.title}</Text>
+              <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
+                {content.yearPlan.subtitle ?? 'Track your progress in the Bible App'}
               </Text>
             </View>
-          )}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[
-                styles.dayRow,
-                { borderBottomColor: colors.border, backgroundColor: colors.surface },
-              ]}
-            >
-              <View style={[styles.checkCircle, {
-                borderColor: item.done ? colors.accent : colors.border,
-                backgroundColor: item.done ? colors.accent : 'transparent',
-              }]}>
-                {item.done && <Text style={{ color: colors.accentText, fontSize: 10 }}>✓</Text>}
-              </View>
-              <View style={styles.dayInfo}>
-                <Text style={[styles.dayLabel, { color: item.done ? colors.textMuted : colors.text }]}>
-                  {item.day}
-                </Text>
-                <Text style={[styles.dayPassages, { color: colors.textSecondary }]}>
-                  {item.passages.join(' · ')}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          )}
-          contentContainerStyle={{ paddingBottom: Spacing.xxl }}
-        />
+            <Ionicons name="arrow-forward" size={20} color={colors.text} style={{ transform: [{ rotate: '-45deg' }] }} />
+          </TouchableOpacity>
+        </>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
-const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) =>
-  StyleSheet.create({
-    container: { flex: 1, backgroundColor: colors.background },
-
-    tabRow: {
-      flexDirection: 'row',
-      borderBottomWidth: StyleSheet.hairlineWidth,
-    },
-    tab: {
-      flex: 1,
-      paddingVertical: Spacing.md,
-      alignItems: 'center',
-      borderBottomWidth: 2,
-      borderBottomColor: 'transparent',
-    },
-    tabText: { fontSize: FontSize.base, fontWeight: FontWeight.semibold },
-
-    devContent: { padding: Spacing.md, paddingBottom: Spacing.xxl },
-    devDate: { fontSize: FontSize.xs, fontWeight: FontWeight.bold, letterSpacing: 2, marginBottom: 6 },
-    devTitle: { fontSize: FontSize.xl, fontWeight: FontWeight.black, marginBottom: 4 },
-    devRef: { fontSize: FontSize.sm, marginBottom: Spacing.md },
-    scriptureBlock: {
-      borderLeftWidth: 4,
-      paddingLeft: Spacing.md,
-      paddingVertical: Spacing.sm,
-      marginBottom: Spacing.md,
-      borderRadius: Radius.sm,
-    },
-    scriptureText: { fontSize: FontSize.base, fontStyle: 'italic', lineHeight: FontSize.base * 1.6 },
-    devBody: { fontSize: FontSize.base, lineHeight: FontSize.base * 1.7, marginBottom: Spacing.lg },
-    devAuthor: { fontSize: FontSize.sm, marginBottom: Spacing.lg },
-    prayerBtn: {
-      paddingVertical: 14,
-      borderRadius: Radius.full,
-      alignItems: 'center',
-    },
-    prayerBtnText: { fontWeight: FontWeight.bold, fontSize: FontSize.base },
-
-    weekHeader: { paddingHorizontal: Spacing.md, paddingVertical: 8 },
-    weekHeaderText: { fontSize: FontSize.xs, fontWeight: FontWeight.bold, letterSpacing: 1 },
-    dayRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      gap: Spacing.md,
-    },
-    checkCircle: {
-      width: 24,
-      height: 24,
-      borderRadius: 12,
-      borderWidth: 2,
-      alignItems: 'center',
-      justifyContent: 'center',
-      flexShrink: 0,
-    },
-    dayInfo: { flex: 1 },
-    dayLabel: { fontSize: FontSize.base, fontWeight: FontWeight.semibold },
-    dayPassages: { fontSize: FontSize.sm },
-  });
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  content: { padding: Spacing.md, paddingBottom: Spacing.xxl },
+  note: { fontSize: FontSize.base, textAlign: 'center', marginTop: Spacing.xl },
+  eyebrow: { fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.6, marginBottom: Spacing.sm },
+  card: { borderRadius: 16, padding: 18, gap: 8, marginBottom: Spacing.sm },
+  cardMeta: { fontSize: FontSize.sm },
+  cardTitle: { fontSize: FontSize.lg, fontWeight: FontWeight.bold, lineHeight: 27 },
+  cardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, gap: 12 },
+  cardDay: { fontSize: 14, fontWeight: FontWeight.semibold, flexShrink: 1 },
+  pill: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: Radius.full },
+  pillText: { fontSize: FontSize.sm, fontWeight: FontWeight.bold },
+  list: { borderRadius: 16, paddingHorizontal: Spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
+  circle: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  circleText: { fontSize: 12, fontWeight: FontWeight.bold },
+  rowTitle: { fontSize: 15, fontWeight: FontWeight.semibold },
+  rowSub: { fontSize: 12, marginTop: 2 },
+  planCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  planTitle: { fontSize: 15, fontWeight: FontWeight.bold },
+});

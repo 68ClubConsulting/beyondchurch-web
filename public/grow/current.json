@@ -1,0 +1,85 @@
+{
+  "updatedAt": "2026-12-28",
+  "week": {
+    "id": "2026-12-28",
+    "startDate": "2026-12-28",
+    "title": "How to Face the New Year Without Fear",
+    "message": "Let Us",
+    "speaker": "Pastor Nate Schlegel",
+    "days": [
+      {
+        "day": 1,
+        "weekday": "Monday",
+        "title": "Facing it alone",
+        "readings": [
+          { "label": "Numbers 13:25–33", "ref": "NUM.13.25-33" }
+        ],
+        "body": [
+          "Most of us walk toward January with a list of what we're going to do and a quieter list of what we're afraid of. There's the bill we don't know how to cover, the relationship that has been cold for ten years, the diagnosis, the decision we keep putting off.",
+          "When we picture facing those things, we usually picture ourselves facing them alone. That's where the dread comes from. The problem looks bigger than the person standing in front of it.",
+          "In Numbers 13, twelve men scouted the land God had promised. Ten of them came back talking about giants. They weren't wrong about the size of the problem. They were wrong about who was standing with them."
+        ],
+        "action": "Write down the one thing about 2027 that worries you most. Next to it, write \"Let us go.\""
+      },
+      {
+        "day": 2,
+        "weekday": "Tuesday",
+        "title": "Counting one more",
+        "readings": [
+          { "label": "Numbers 14:6–9", "ref": "NUM.14.6-9" }
+        ],
+        "body": [
+          "When the ten spies finished talking about giants, Caleb quieted the crowd and said, \"Let us go up at once and take possession, for we are well able to overcome it.\"",
+          "The \"us\" wasn't Caleb and the other spies. A chapter later he and Joshua say it plainly: \"The Lord is with us. Do not fear them.\"",
+          "They saw the same giants everyone else saw. They simply counted one more Person on their side. Fear does the math without God in it. Faith counts Him first."
+        ],
+        "action": "Look at the worry you wrote down yesterday. Read Numbers 14:9 out loud over it, and say who is going with you."
+      },
+      {
+        "day": 3,
+        "weekday": "Wednesday",
+        "title": "Christ in you",
+        "readings": [
+          { "label": "Colossians 1:24–29", "ref": "COL.1.24-29" }
+        ],
+        "body": [
+          "That is what Christmas was about. Christ isn't Jesus' last name. It means \"the Anointed One,\" the One God empowered.",
+          "Colossians 1:27 says the mystery God has now made known is \"Christ in you, the hope of glory.\" The Anointed One and His empowerment live on the inside of everyone who belongs to Him.",
+          "Christmas gave us a Redeemer, and it also gave us Someone who goes with us and strengthens us for what He has asked us to do, whether that's being a parent, a spouse, a business owner, or a student trying to figure out what comes next."
+        ],
+        "action": "Tomorrow morning, before you pick up your phone, say out loud: \"Lord, I receive Your anointing for today. You are with me and You are for me.\""
+      },
+      {
+        "day": 4,
+        "weekday": "Thursday",
+        "title": "When you want to go back",
+        "readings": [
+          { "label": "Psalm 44", "ref": "PSA.44" },
+          { "label": "Romans 8:31–39", "ref": "ROM.8.31-39" }
+        ],
+        "body": [
+          "Hope in the Bible is a picture of good ahead. That picture shrinks fast when we forget who is with us, and we start saying things like \"don't get your hopes up.\" One way to tell it has happened is that we start wanting to go back. Israel did. Standing at the edge of everything God promised, they wished for Egypt.",
+          "Psalm 44 shows how honest that feeling can get. The writers had heard the stories of what God did for their fathers, and then they looked at their own lives and asked, \"Why do You sleep, O Lord?\" Maybe you've been there, surrounded by other people's stories of God coming through and wondering where yours is.",
+          "Paul quotes that very psalm in Romans 8 and answers it: \"If God is for us, who can be against us?\" He didn't spare His own Son, so His care for you isn't in question. \"In all these things we are more than conquerors through Him who loved us.\""
+        ],
+        "action": "Name one place you've told yourself not to get your hopes up. Read Romans 8:31 over it."
+      },
+      {
+        "day": 5,
+        "weekday": "Friday",
+        "title": "Give me this mountain",
+        "readings": [
+          { "label": "Joshua 14:6–15", "ref": "JOS.14.6-15" }
+        ],
+        "body": [
+          "Confidence in who is with us changes what we ask for. Forty-five years after the giants scared everyone else off, Caleb was an old man choosing his piece of the land.",
+          "He could have picked something flat and easy. He said, \"Give me this mountain,\" the one where the giants lived. People only ask for that when they're sure who is going with them.",
+          "Keep saying it each morning with that one worry in mind. You aren't trying to talk yourself into a feeling. You're agreeing with what God has already said, so that this time next year the story of His faithfulness is one you get to tell."
+        ],
+        "action": "Keep the \"Let us go\" note somewhere you'll see it. Pick one step you can take toward that mountain next week."
+      }
+    ]
+  },
+  "yearPlan": null,
+  "bibleVersion": { "id": 116, "abbr": "NLT" }
+}

@@ -8,6 +8,9 @@ export const YOUTUBE_CHANNEL_ID = 'UCo2N4TauinCuFzGyyCk4SjQ'; // read from youtu
 export const DATA_API_BASE = 'https://beyondchurch.netlify.app/api';
 
 // Editable without an app update: beyondchurch-web/public/app-config.json
+// Grow tab (weekly devotional plan + Bible-in-a-year link): beyondchurch-web/public/grow/current.json
+export const GROW_URL = 'https://beyondchurch.netlify.app/grow/current.json';
+
 export const APP_CONFIG_URL = 'https://beyondchurch.netlify.app/app-config.json';
 
 // Used until the config loads (or if it can't).
@@ -27,11 +30,6 @@ export const CONTENT = {
   GIVING_URL: 'https://donate.overflow.co/beyondchurch',
   CONNECT_FORM_URL: 'https://beyondchurch.org/connect', // update when rebuilt
   WEBSITE_URL: 'https://beyondchurch.org',
-
-  // Devotional & Bible Plan — hosted as JSON files in this repo under /content
-  // Served via GitHub raw content or a simple CDN once we move off Subsplash
-  DEVOTIONAL_FEED_URL: 'https://raw.githubusercontent.com/68ClubConsulting/beyondchurch-web/main/content/devotionals.json',
-  BIBLE_PLAN_URL: 'https://raw.githubusercontent.com/68ClubConsulting/beyondchurch-web/main/content/bible-plan-2026.json',
 
   // Overflow API — stub for native integration (check API availability early next week)
   OVERFLOW_API_BASE: 'https://api.overflow.co/v1', // TBD — verify with Overflow docs
